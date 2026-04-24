@@ -1,6 +1,6 @@
 {
   "name": "owlbrain-homeassistant",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "documentation": "docs",
   "type": "module",
   "engines": {
