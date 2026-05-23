@@ -12,11 +12,11 @@ export function sensorEntity(ref: string | EntityRef | any): SensorEntity {
 }
 export type SensorState = string
 
-export class SensorEntity extends BaseEntityHandle<SensorState> {
-	constructor(ref: Omit<EntityRef, "domain">) {
+export class SensorEntity extends BaseEntityHandle {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "sensor"
+			domains: ["sensor"]
 		})
 	}
 

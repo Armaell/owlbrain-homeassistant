@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
 
 export type SwitchState = "on" | "off" | "unknown" | "unavailable"
 
@@ -13,11 +13,11 @@ export function switchEntity(ref: string | EntityRef | any): SwitchEntity {
 	}
 }
 
-export class SwitchEntity extends BaseEntityHandle<SwitchState> {
-	constructor(ref: Omit<EntityRef, "domain">) {
+export class SwitchEntity extends BaseEntityHandleWithState<SwitchState> {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "switch"
+			domains: ["switch"]
 		})
 	}
 

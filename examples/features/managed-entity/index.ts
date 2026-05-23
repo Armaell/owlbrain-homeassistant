@@ -1,43 +1,46 @@
+import { Logger, OwlBrain, type OwlEvent, Schedule } from "owlbrain-core"
 import {
-	Inject,
-	Logger,
-	OwlBrain,
-	type OwlEvent,
-	Schedule,
-	Script
-} from "owlbrain-core"
-import type {
-	HomeAssistantClient,
-	OwlEntityUpdatedEvent
-} from "owlbrain-homeassistant"
-import {
+	EntityScript,
 	HomeAssistantIntegration,
-	OnStateChange,
-	managedSensorEntity
+	OnManagedEntityAction,
+	type OnManagedSwitchEntityActionReturn,
+	type OwlManagedSwitchEntityActionEvent,
+	managedSwitchEntity
 } from "owlbrain-homeassistant"
 
 const logger = new Logger(["example"])
 
 /**
- * Basic example showing **how to create an entity** and **set its state**, but also:
+ * Basic example showing **how to create a managed entity**, **react to its actions** and **set its state**, but also:
  * - How to start OwlBrain
  * - How to do add the HomeAssistantIntegration
- * - How to listen to an entity state change
- * - How to do a home assistant action
+ * - How to use the schedule decorator
  *
- * You can run this example with `npm run example basic`
+ * You can run this example with `npm run example managed-entity`
  */
-@Script()
-class BasicExample {
+@EntityScript({ entity_id: "switch.my_switch" })
+class ManagedEntityExample {
 	private logger = logger.child(["script"])
 
-	mySensor = managedSensorEntity("sensor.my_sensor")
-	i = 0
+	mySwitch = managedSwitchEntity(this)
 
-	@Schedule.text("every 2 seconds")
-	async onHallwayMotion(event: OwlEvent) {
-		await this.mySensor.setState((++this.i).toString())
-		this.logger.info("sensor now", this.i)
+	@OnManagedEntityAction({})
+	async onStateChange(
+		event: OwlManagedSwitchEntityActionEvent
+	): Promise<OnManagedSwitchEntityActionReturn> {
+		if (event.data.action === "turn_on") {
+			this.logger.info("switch turned on")
+			return { state: "on" }
+		} else {
+			this.logger.info("switch turned off")
+			return { state: "off" }
+		}
+	}
+
+	@Schedule.text("every 30 seconds")
+	async autoReset(event: OwlEvent) {
+		await this.mySwitch.setState("off")
+		this.logger.info("auto reset switch")
 	}
 }
 
@@ -46,11 +49,13 @@ async function main() {
 		HomeAssistantIntegration({
 			baseUrl: process.env.HA_URL!,
 			token: process.env.HA_TOKEN!,
-			managed: [
-				{
-					entity_id: "sensor.my_sensor"
-				}
-			]
+			managed: {
+				entities: [
+					{
+						entity_id: "switch.my_switch"
+					}
+				]
+			}
 		})
 	).start()
 

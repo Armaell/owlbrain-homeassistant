@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
 
 export function coverEntity(ref: string | EntityRef | any): CoverEntity {
 	if (typeof ref === "string") {
@@ -11,13 +11,13 @@ export function coverEntity(ref: string | EntityRef | any): CoverEntity {
 	}
 }
 
-export type CoverState = "open" | "closed" | string | "unknown" | "unavailable"
+export type CoverState = "open" | "closed" | "opening" | "closing"
 
-export class CoverEntity extends BaseEntityHandle<CoverState> {
-	constructor(ref: Omit<EntityRef, "domain">) {
+export class CoverEntity extends BaseEntityHandleWithState<CoverState> {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "cover"
+			domains: ["cover"]
 		})
 	}
 
@@ -39,5 +39,9 @@ export class CoverEntity extends BaseEntityHandle<CoverState> {
 
 	get position(): number | undefined {
 		return this.attributes?.current_position
+	}
+
+	get supportedFeatures() {
+		return this.attributes?.supported_features
 	}
 }

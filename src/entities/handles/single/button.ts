@@ -12,10 +12,10 @@ export function buttonEntity(ref: string | EntityRef | any): ButtonEntity {
 }
 
 export class ButtonEntity extends BaseEntityHandle {
-	constructor(ref: Omit<EntityRef, "domain">) {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "button"
+			domains: ["button"]
 		})
 	}
 

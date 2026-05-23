@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
 
 export type VacuumState = string
 
@@ -13,11 +13,11 @@ export function vacuumEntity(ref: string | EntityRef | any): VacuumEntity {
 	}
 }
 
-export class VacuumEntity extends BaseEntityHandle<VacuumState> {
-	constructor(ref: Omit<EntityRef, "domain">) {
+export class VacuumEntity extends BaseEntityHandleWithState<VacuumState> {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "vacuum"
+			domains: ["vacuum"]
 		})
 	}
 

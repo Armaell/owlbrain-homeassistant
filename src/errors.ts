@@ -3,18 +3,18 @@ import { EntityTargetSchema } from "./entities/types"
 
 export class IncorrectEntityDomainError extends OwlError {
 	public readonly entity_id: string
-	public readonly expectedDomain: string
+	public readonly expectedDomains: string[]
 	constructor(args: {
 		namespace?: string[]
 		entity_id: string
-		expectedDomain: string
+		expectedDomains: string[]
 	}) {
 		super({
 			namespace: args.namespace,
-			message: `Could not handle entity ${args.entity_id} using domain ${args.expectedDomain}.`
+			message: `Could not handle entity ${args.entity_id} using domain ${args.expectedDomains.join(" or ")}.`
 		})
 		this.entity_id = args.entity_id
-		this.expectedDomain = args.expectedDomain
+		this.expectedDomains = args.expectedDomains
 	}
 }
 
@@ -68,6 +68,10 @@ export class NotConnectedError extends OwlError {
 	}
 }
 
+/**
+ * Home assistant threw `unknown_command` while trying to use a companion command,
+ * meaning the companion is not running
+ */
 export class CompanionNotAvailableError extends OwlError {
 	constructor(args: { namespace?: string[]; cause?: unknown }) {
 		super({
@@ -75,5 +79,43 @@ export class CompanionNotAvailableError extends OwlError {
 			message: `Could not create or update managed entities in Home Assistant. The companion integration does not seems to be installed in Home Assistant. Install it following the instructions at https://github.com/Armaell/owlbrain-homeassistant-companion.`,
 			cause: args.cause
 		})
+	}
+}
+
+export class CompanionVersionNotCompatibleError extends OwlError {
+	constructor(args: {
+		target: number
+		current: number
+		namespace?: string[]
+		cause?: unknown
+	}) {
+		super({
+			namespace: args.namespace,
+			message: `The home assistant companion installed is not compatible. ${args.current < args.target ? "Please update your companion version" : "Please either update owlbrain or downgrade the companion"}`,
+			cause: args.cause
+		})
+	}
+}
+
+/**
+ * Error thrown by the companion component
+ */
+export class CompanionError extends OwlError {
+	code: string
+	message: string
+
+	constructor(args: {
+		code: string
+		message: string
+		namespace?: string[]
+		cause?: unknown
+	}) {
+		super({
+			namespace: args.namespace,
+			message: args.message,
+			cause: args.cause
+		})
+		this.message = args.message
+		this.code = args.code
 	}
 }

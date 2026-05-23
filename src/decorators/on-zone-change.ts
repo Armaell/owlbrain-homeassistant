@@ -1,7 +1,7 @@
 import { buildEventDecorator } from "owlbrain-core/integration"
 import type { OwlZoneChangedEvent } from "../types"
 import { DEFAULT_NAMESPACE } from "../integration"
-import { EntityDecoratorConfigSchema } from "./entity"
+import { EntityDecoratorConfigSchema } from "./entity-script"
 import { container } from "owlbrain-core"
 import type { EntitiesCache } from "../entities/entities-cache"
 import type { EntityTarget } from "../entities/types"

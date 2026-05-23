@@ -1,100 +1,130 @@
 import type { Logger } from "owlbrain-core"
-import type { HomeAssistantWebsocket } from "../client/websocket"
 import { CompanionNotAvailableError } from "../errors"
 import type {
 	CompanionUpsertDevice,
 	CompanionUpsertEntity
-} from "../client/companion.types"
+} from "../client/companion/types"
+import type { Client } from "../client/client"
+import type { CompanionStateMachineActor } from "../client/companion/connection-manager.state"
 
-// device_id should not be visible, but using Omit<> break TS type discrimination
-export type OwlManagedConfig =
-	| (CompanionUpsertEntity & { device_id?: never })
-	| (CompanionUpsertDevice & {
-			entities: (CompanionUpsertEntity & { device_id?: never })[]
-	  })
+export type OwlManagedConfig = {
+	devices?: CompanionUpsertDevice[]
+	entities: CompanionUpsertEntity[]
+}
+
+type SyncEntry = { id: string; kind: "entity" | "device" }
 
 export class ManagedRegistry {
 	private readonly logger: Logger
 
 	private devices = new Map<string, CompanionUpsertDevice>()
 	private entities = new Map<string, CompanionUpsertEntity>()
-	private unsynced = new Set<{ id: string; type: "entity" | "device" }>()
-	private websocket?: HomeAssistantWebsocket
 
-	constructor(configs: OwlManagedConfig[], logger: Logger) {
+	/**
+	 * List of entities/devices to upsert to the companion
+	 * This delay the command until the websocket is ready
+	 */
+	private unsynced = new Set<SyncEntry>()
+
+	constructor(
+		config: OwlManagedConfig | undefined,
+		private client: Client,
+		companionState: CompanionStateMachineActor,
+		logger: Logger
+	) {
 		this.logger = logger.child(["entity", "managed-registry"])
 
-		for (const config of configs) {
-			if ("entity_id" in config && !("entities" in config)) {
-				this.entities.set(config.entity_id, config)
-				this.unsynced.add({ id: config.entity_id, type: "entity" })
-				continue
-			}
+		config?.devices?.forEach((device) => this.addDevice(device))
+		config?.entities?.forEach((entity) => this.addEntity(entity))
 
-			if ("device_id" in config && "entities" in config && config.device_id) {
-				this.devices.set(config.device_id, config as CompanionUpsertDevice)
-				this.unsynced.add({ id: config.device_id, type: "device" })
-
-				for (const entity of config.entities as CompanionUpsertEntity[]) {
-					this.entities.set(entity.entity_id, {
-						...entity,
-						device_id: config.device_id
-					})
-					this.unsynced.add({ id: entity.entity_id, type: "entity" })
-				}
-
-				continue
-			}
-		}
+		companionState.subscribe((state) => {
+			if (state.matches("available")) void this.sync()
+		})
 	}
 
-	setWebsocket(ws: HomeAssistantWebsocket) {
-		this.websocket = ws
+	addEntity(entity: CompanionUpsertEntity) {
+		this.entities.set(entity.entity_id, entity)
+		this.unsynced.add({ id: entity.entity_id, kind: "entity" })
+	}
+
+	addDevice(device: CompanionUpsertDevice) {
+		this.devices.set(device.device_id, device)
+		this.unsynced.add({ id: device.device_id, kind: "device" })
 	}
 
 	async sync() {
-		const unsynced = Array.from(this.unsynced.values())
-		for (const entry of unsynced) {
-			const { id, type } = entry
+		// Upsert
+		for (const entry of Array.from(this.unsynced.values())) {
 			try {
-				if (type === "entity") {
-					const entity = this.entities.get(id)
-					if (!entity) continue
-					const result = await this.websocket?.companion?.upsertEntity(entity)
-					if (result?.action === "created") {
-						this.logger.debug("Created entity", entity.entity_id)
-						if (result.data.id !== entity.entity_id)
-							this.logger.warn(
-								`Could not secure the requested entity_id ${entity.entity_id}. Got ${result.data.id} instead`
-							)
-						this.unsynced.delete(entry)
-					} else if (result?.action === "updated") {
-						this.unsynced.delete(entry)
-					} else {
-						this.logger.warn("Unknown response from the websocket", result)
-					}
-				}
-				if (type === "device") {
-					const device = this.devices.get(id)
-					if (!device) continue
-					const result = await this.websocket?.companion?.upsertDevice(device)
-					if (result?.action === "created") {
-						this.logger.debug("Created device", device.device_id)
-						this.unsynced.delete(entry)
-					} else if (result?.action === "updated") {
-						this.unsynced.delete(entry)
-					} else {
-						this.logger.warn("Unknown response from the websocket", result)
-					}
-				}
+				if (entry.kind === "device") await this.syncDevice(entry)
+				if (entry.kind === "entity") await this.syncEntity(entry)
+				this.unsynced.delete(entry)
 			} catch (e) {
 				if (e instanceof CompanionNotAvailableError) {
 					this.logger.error(e.message)
 					break
 				}
 				this.logger.error(
-					`Error while trying to sync managed ${id} with home assistant`,
+					`Error while trying to sync managed ${entry.id} with home assistant`,
 					e
+				)
+			}
+		}
+
+		// Delete missing
+		await this.deleteRemovedEntities()
+		await this.deleteRemovedDevices()
+	}
+
+	private async syncDevice(entry: SyncEntry) {
+		const device = this.devices.get(entry.id)
+		if (!device) return
+
+		const result = await this.client?.companion?.upsertDevice(device)
+
+		if (result?.action === "created")
+			this.logger.debug("$Created device", device.device_id)
+		else if (result?.action === "updated")
+			this.logger.debug("Updated device", device.device_id)
+	}
+
+	private async syncEntity(entry: SyncEntry) {
+		const entity = this.entities.get(entry.id)
+		if (!entity) return
+
+		const result = await this.client?.companion?.upsertEntity(entity)
+
+		if (result?.action === "created") {
+			this.logger.debug("Created entity", entity.entity_id)
+			if (result.entity.entity_id !== entity.entity_id)
+				this.logger.warn(
+					`Could not secure the requested entity_id ${entity.entity_id}. Got ${result.entity.entity_id} instead`
+				)
+		} else if (result?.action === "updated")
+			this.logger.debug("Updated entity", entity.entity_id)
+	}
+
+	private async deleteRemovedEntities() {
+		const existing = await this.client?.companion?.listEntities()
+
+		for (const existingId of existing?.entities ?? []) {
+			if (!this.entities.has(existingId)) {
+				await this.client?.companion?.deleteEntity({ entity_id: existingId })
+				this.logger.info(
+					`Entity ${existingId} has been removed from the managed list. It has been deleted`
+				)
+			}
+		}
+	}
+
+	private async deleteRemovedDevices() {
+		const existing = await this.client?.companion?.listDevices()
+
+		for (const existingId of existing?.devices ?? []) {
+			if (!this.devices.has(existingId)) {
+				await this.client?.companion?.deleteDevice({ device_id: existingId })
+				this.logger.info(
+					`Device ${existingId} has been removed from the managed list. It has been deleted`
 				)
 			}
 		}

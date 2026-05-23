@@ -15,7 +15,7 @@ describe("Entities", () => {
 		Object.assign(container, containerHarness.container)
 
 		mockClient = {
-			action: vi.fn().mockResolvedValue({ success: true })
+			hass: { action: vi.fn().mockResolvedValue({ success: true }) }
 		}
 
 		mockCache = {
@@ -138,7 +138,7 @@ describe("Entities", () => {
 
 			await e.action("light", "toggle", { foo: 123 })
 
-			expect(mockClient.action).toHaveBeenCalledWith({
+			expect(mockClient.hass.action).toHaveBeenCalledWith({
 				domain: "light",
 				service: "toggle",
 				data: { foo: 123 },

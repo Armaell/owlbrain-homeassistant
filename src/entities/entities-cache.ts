@@ -1,4 +1,6 @@
 import type { HassEntity, HassServiceTarget } from "home-assistant-js-websocket"
+import type { WebsocketStateMachineActor } from "../client/ws/connection-manager.state"
+import type { Client } from "../client/client"
 import type {
 	AreaRegistryEntry,
 	EntityRegistryEntry,
@@ -10,7 +12,7 @@ import type {
 	HAEntityRegistryRemovedEvent,
 	HAEntityRegistryUpdatedEvent,
 	HAStateChangedEvent
-} from "../client/types"
+} from "../client/ws/types"
 
 /**
  * Incremental cache of entities state and their registry
@@ -25,18 +27,42 @@ export class EntitiesCache {
 	private matchesCache = new Map<string, boolean>()
 	private resolvesCache = new Map<string, HAEntity[]>()
 
-	populate(
-		states: HassEntity[],
-		entities: EntityRegistryEntry[],
-		areas: AreaRegistryEntry[]
+	constructor(
+		private wsStateMachine: WebsocketStateMachineActor,
+		private client: Client
 	) {
-		this.states.clear()
-		this.entities.clear()
-		this.clearCache()
+		wsStateMachine.subscribe((state) => {
+			if (
+				state.matches({
+					initializing: { subscribe: "subscribing", entitiesCache: "populate" }
+				})
+			) {
+				void this.populate()
+			}
+		})
+	}
 
-		for (const s of states) this.states.set(s.entity_id, s)
-		for (const e of entities) this.entities.set(e.entity_id, e)
-		for (const a of areas) this.areas.set(a.area_id, a)
+	private async populate() {
+		try {
+			const states = (await this.client.hass?.getStates()) ?? []
+			const entities = (await this.client.hass?.getEntityRegistryList()) ?? []
+			const areas = (await this.client.hass?.getAreaRegistryList()) ?? []
+
+			this.states.clear()
+			this.entities.clear()
+			this.clearCache()
+
+			for (const s of states) this.states.set(s.entity_id, s)
+			for (const e of entities) this.entities.set(e.entity_id, e)
+			for (const a of areas) this.areas.set(a.area_id, a)
+
+			this.wsStateMachine.send({ type: "ENTITIES-CACHE-POPULATE-DONE" })
+		} catch (error) {
+			this.wsStateMachine.send({
+				type: "ENTITIES-CACHE-POPULATE-FAILED",
+				error
+			})
+		}
 	}
 
 	get(entity_id: string): HAEntity | undefined {
