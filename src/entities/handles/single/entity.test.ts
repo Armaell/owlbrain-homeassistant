@@ -15,7 +15,9 @@ describe("Entity", () => {
 		Object.assign(container, containerHarness.container)
 
 		mockClient = {
-			action: vi.fn().mockResolvedValue({ success: true })
+			hass: {
+				action: vi.fn().mockResolvedValue({ success: true })
+			}
 		}
 
 		mockCache = {
@@ -99,39 +101,13 @@ describe("Entity", () => {
 		})
 	})
 
-	describe("get state()", () => {
-		it("returns cached state string", () => {
-			mockCache.get.mockReturnValue({ state: "off" })
-
-			const e = entity("light.kitchen")
-
-			expect(e.state).toBe("off")
-		})
-	})
-
-	describe("is()", () => {
-		it("true when state matches", () => {
-			mockCache.get.mockReturnValue({ state: "on" })
-
-			const e = entity("light.kitchen")
-			expect(e.is("on")).toBe(true)
-		})
-
-		it("false when state does not match", () => {
-			mockCache.get.mockReturnValue({ state: "off" })
-
-			const e = entity("light.kitchen")
-			expect(e.is("on")).toBe(false)
-		})
-	})
-
 	describe("action()", () => {
 		it("calls client.action() with pre-filled parameters", async () => {
 			const e = entity("light.kitchen")
 
 			await e.action("toggle", { brightness: 120 })
 
-			expect(mockClient.action).toHaveBeenCalledWith({
+			expect(mockClient.hass.action).toHaveBeenCalledWith({
 				domain: "light",
 				service: "toggle",
 				data: { brightness: 120 },

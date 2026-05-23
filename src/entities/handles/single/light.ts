@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
 
 export interface LightColorOptions {
 	rgb?: [number, number, number]
@@ -36,11 +36,11 @@ export function lightEntity(ref: string | EntityRef | any): LightEntity {
 	}
 }
 
-export class LightEntity extends BaseEntityHandle<LightState> {
-	constructor(ref: Omit<EntityRef, "domain">) {
+export class LightEntity extends BaseEntityHandleWithState<LightState> {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "light"
+			domains: ["light"]
 		})
 	}
 
@@ -68,27 +68,13 @@ export class LightEntity extends BaseEntityHandle<LightState> {
 		return this.action("toggle")
 	}
 
-	setBrightnessRaw(raw: number) {
-		return this.turnOn({ brightness: raw })
+	setBrightness(brightness: number) {
+		return this.turnOn({ brightness })
 	}
 
 	setBrightnessPercent(percent: number) {
-		const raw = Math.round((percent / 100) * 255)
-		return this.turnOn({ brightness: raw })
-	}
-
-	setBrightness(value: number | { percent: number } | { raw: number }) {
-		if (typeof value === "number") {
-			return this.setBrightnessPercent(value)
-		}
-
-		if ("percent" in value) {
-			return this.setBrightnessPercent(value.percent)
-		}
-
-		if ("raw" in value) {
-			return this.setBrightnessRaw(value.raw)
-		}
+		const brightness = Math.round((percent / 100) * 255)
+		return this.turnOn({ brightness })
 	}
 
 	setColor(options: LightColorOptions) {

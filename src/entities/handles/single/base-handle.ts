@@ -1,42 +1,40 @@
 import { container } from "owlbrain-core"
-import type { HomeAssistantClient } from "../../../client/client"
+import type { Client } from "../../../client/client"
 import {
 	IncorrectEntityDomainError,
 	MissingEntityIdInScriptDataError
 } from "../../../errors"
 import { DEFAULT_NAMESPACE } from "../../../integration"
 import type { EntitiesCache } from "../../entities-cache"
+import { getDomain } from "../../utils"
 
 export interface EntityRef {
 	namespace?: string
 	entity_id: string
-	domain: string
+	domains: string[]
 }
 
-export abstract class BaseEntityHandle<STATE = void> {
+export abstract class BaseEntityHandle {
 	readonly namespace: string
-	readonly domain: string
+	readonly domains: string[]
 	readonly entity_id: string
-	protected client: HomeAssistantClient
+	protected client: Client
 	protected cache: EntitiesCache
 
 	constructor(ref: EntityRef) {
 		this.namespace = ref.namespace ?? DEFAULT_NAMESPACE
 		this.entity_id = ref.entity_id
-		this.domain = ref.domain
+		this.domains = ref.domains
 
-		if (!this.entity_id.startsWith(ref.domain)) {
+		if (!ref.domains.some((domain) => this.entity_id.startsWith(domain))) {
 			throw new IncorrectEntityDomainError({
 				namespace: [this.namespace],
 				entity_id: this.entity_id,
-				expectedDomain: ref.domain
+				expectedDomains: ref.domains
 			})
 		}
 
-		this.client = container.resolve<HomeAssistantClient>([
-			this.namespace,
-			"client"
-		])
+		this.client = container.resolve<Client>([this.namespace, "client"])
 
 		this.cache = container.resolve([this.namespace, "entity", "cache"])
 	}
@@ -67,19 +65,9 @@ export abstract class BaseEntityHandle<STATE = void> {
 		return this.cache.get(this.entity_id)
 	}
 
-	get state(): STATE | undefined {
-		const state = this.status
-		return state?.state as STATE | undefined
-	}
-
-	is(stateValue: STATE): boolean {
-		const state = this.state
-		return state === stateValue
-	}
-
 	async action<T extends Record<string, any>>(service: string, data?: T) {
-		return this.client.action({
-			domain: this.domain,
+		return this.client.hass?.action({
+			domain: getDomain(this.entity_id),
 			service,
 			data,
 			target: {
@@ -90,5 +78,23 @@ export abstract class BaseEntityHandle<STATE = void> {
 
 	get attributes() {
 		return this.status?.attributes
+	}
+
+	get labels() {
+		return this.status?.labels
+	}
+}
+
+export abstract class BaseEntityHandleWithState<
+	STATE
+> extends BaseEntityHandle {
+	get state(): STATE | undefined {
+		const state = this.status
+		return state?.state as STATE | undefined
+	}
+
+	is(stateValue: STATE): boolean {
+		const state = this.state
+		return state === stateValue
 	}
 }

@@ -1,19 +1,19 @@
 import { Logger, container } from "owlbrain-core"
-import type { HomeAssistantWebsocket } from "../../../client/websocket"
 import type { ManagedRegistry } from "../../managed-registry"
+import type { Client } from "../../../client/client"
 
 type Constructor<T = object> = new (...args: any[]) => T
 
 interface PublicBaseEntityHandle {
 	namespace: string
-	domain: string
+	domains: string[]
 	entity_id: string
 }
 
 export function ManagedEntity<
-	TBase extends Constructor<PublicBaseEntityHandle>,
-	STATE = void
+	TBase extends Constructor<PublicBaseEntityHandle>
 >(Base: TBase) {
+	let client: Client | undefined = undefined
 	return class ManagedEntity extends Base {
 		constructor(...args: any[]) {
 			super(...args)
@@ -31,18 +31,24 @@ export function ManagedEntity<
 					"in home assistant"
 				)
 			}
+
+			client = container.resolve<Client>([this.namespace, "client"])
 		}
 
-		public async setState(state: STATE) {
-			const ws = container.resolve<HomeAssistantWebsocket>([
-				this.namespace,
-				"client",
-				"websocket"
-			])
-			await ws.companion?.updateEntityState({
+		/**
+		 * Update any specified attribute.
+		 *
+		 * If an attribute is not specified, its current value will be kept
+		 */
+		public async setData(state: Record<string, any>) {
+			await client?.companion?.updateEntity({
 				entity_id: this.entity_id,
-				state: state
+				...state
 			})
+		}
+
+		async setAvailable(available: boolean) {
+			await this.setData({ available })
 		}
 	}
 }

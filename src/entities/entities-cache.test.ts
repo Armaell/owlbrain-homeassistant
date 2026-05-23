@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { HassEntity, HassServiceTarget } from "home-assistant-js-websocket"
 import { EntitiesCache } from "./entities-cache"
-import type { AreaRegistryEntry, EntityRegistryEntry } from "../client/types"
+import type { AreaRegistryEntry, EntityRegistryEntry } from "../client/ws/types"
 
 const makeState = (id: string): HassEntity => ({
 	entity_id: id,
@@ -28,43 +28,71 @@ const makeReg = (
 	...extra
 })
 
-const makeArea = (id: string): AreaRegistryEntry => ({
+const makeArea = (
+	id: string,
+	extra: Partial<AreaRegistryEntry> = {}
+): AreaRegistryEntry => ({
 	area_id: id,
 	name: id,
 	aliases: [],
 	floor_id: null,
-	icon: null
+	icon: null,
+	...extra
+})
+
+const mockWsMachine = () => ({
+	subscribe: vi.fn(),
+	send: vi.fn()
+})
+
+const mockClient = () => ({
+	hass: {
+		getStates: vi.fn(),
+		getEntityRegistryList: vi.fn(),
+		getAreaRegistryList: vi.fn()
+	}
 })
 
 describe("EntitiesCache", () => {
 	let cache: EntitiesCache
+	let ws: ReturnType<typeof mockWsMachine>
+	let client: ReturnType<typeof mockClient>
 
-	beforeEach(() => {
-		cache = new EntitiesCache()
+	beforeEach(async () => {
+		ws = mockWsMachine()
+		client = mockClient()
 
-		cache.populate(
-			[
-				makeState("light.kitchen"),
-				makeState("light.living"),
-				makeState("sensor.temp")
-			],
-			[
-				makeReg("light.kitchen", {
-					device_id: "devA",
-					area_id: "kitchen",
-					labels: ["thermal"]
-				}),
-				makeReg("light.living", {
-					device_id: "devB",
-					area_id: "living"
-				}),
-				makeReg("sensor.temp", { device_id: "devA", area_id: "kitchen" })
-			],
-			[makeArea("kitchen"), makeArea("living")]
-		)
+		client.hass.getStates.mockResolvedValue([
+			makeState("light.kitchen"),
+			makeState("light.living"),
+			makeState("sensor.temp")
+		])
+
+		client.hass.getEntityRegistryList.mockResolvedValue([
+			makeReg("light.kitchen", {
+				device_id: "devA",
+				area_id: "kitchen",
+				labels: ["thermal"]
+			}),
+			makeReg("light.living", {
+				device_id: "devB",
+				area_id: "living"
+			}),
+			makeReg("sensor.temp", { device_id: "devA", area_id: "kitchen" })
+		])
+
+		client.hass.getAreaRegistryList.mockResolvedValue([
+			makeArea("kitchen", { floor_id: "floor1" }),
+			makeArea("living", { floor_id: "floor2" })
+		])
+
+		cache = new EntitiesCache(ws as any, client as any)
+
+		// Manually trigger populate()
+		await cache["populate"]()
 	})
 
-	describe("matchesTarget", () => {
+	describe("matchesTarget()", () => {
 		const matchCases: {
 			name: string
 			entityId: string
@@ -124,6 +152,18 @@ describe("EntitiesCache", () => {
 				entityId: "unknown.entity",
 				target: { device_id: "devA" },
 				expected: false
+			},
+			{
+				name: "match by floor_id",
+				entityId: "light.kitchen",
+				target: { floor_id: "floor1" },
+				expected: true
+			},
+			{
+				name: "no match by floor_id",
+				entityId: "light.living",
+				target: { floor_id: "floor1" },
+				expected: false
 			}
 		]
 
@@ -167,6 +207,117 @@ describe("EntitiesCache", () => {
 				const res = cache.resolveTarget(tc.target)
 				expect(res.map((e) => e.entity_id).sort()).toEqual(tc.expected.sort())
 			})
+		})
+	})
+
+	describe("get()", () => {
+		it("returns merged entity + state + area", () => {
+			const ent = cache.get("light.kitchen")
+			expect(ent).toBeDefined()
+			expect(ent?.entity_id).toBe("light.kitchen")
+			expect(ent?.state).toBe("on")
+			expect(ent?.area?.area_id).toBe("kitchen")
+		})
+
+		it("returns undefined for unknown entity", () => {
+			expect(cache.get("does.not.exist")).toBeUndefined()
+		})
+	})
+
+	describe("updateFromStateChangedEvent()", () => {
+		it("updates state when new_state exists", () => {
+			cache.updateFromStateChangedEvent({
+				data: {
+					entity_id: "light.kitchen",
+					new_state: { ...makeState("light.kitchen"), state: "off" },
+					old_state: null
+				}
+			} as any)
+
+			expect(cache.get("light.kitchen")?.state).toBe("off")
+		})
+
+		it("removes state when new_state is null", () => {
+			cache.updateFromStateChangedEvent({
+				data: {
+					entity_id: "sensor.temp",
+					new_state: null,
+					old_state: makeState("sensor.temp")
+				}
+			} as any)
+
+			expect(cache.get("sensor.temp")?.state).toBeUndefined()
+		})
+	})
+
+	describe("createFromEntityRegistryEvent()", () => {
+		it("adds a new entity registry entry", () => {
+			cache.createFromEntityRegistryEvent({
+				data: { entity_entry: makeReg("switch.new", { device_id: "devX" }) }
+			} as any)
+
+			expect(cache.get("switch.new")).toBeDefined()
+			expect(cache.get("switch.new")?.device_id).toBe("devX")
+		})
+	})
+
+	describe("updateFromEntityRegistryEvent()", () => {
+		it("updates an existing registry entry", () => {
+			cache.updateFromEntityRegistryEvent({
+				data: {
+					entity_id: "light.kitchen",
+					changes: { area_id: "living" }
+				}
+			} as any)
+
+			expect(cache.get("light.kitchen")?.area_id).toBe("living")
+		})
+	})
+
+	describe("removeFromEntityRegistryEvent()", () => {
+		it("removes entity from registry and states", () => {
+			cache.removeFromEntityRegistryEvent({
+				data: { entity_id: "sensor.temp" }
+			} as any)
+
+			expect(cache.get("sensor.temp")).toBeUndefined()
+		})
+	})
+
+	describe("updateFromAreaRegistryEvent()", () => {
+		it("updates an existing area", () => {
+			cache.updateFromAreaRegistryEvent({
+				data: {
+					area_id: "kitchen",
+					changes: { name: "Cuisine" }
+				}
+			} as any)
+
+			expect(cache.get("light.kitchen")?.area?.name).toBe("Cuisine")
+		})
+	})
+
+	describe("createFromAreaRegistryEvent()", () => {
+		it("adds a new area", () => {
+			cache.createFromAreaRegistryEvent({
+				data: { area: makeArea("garage") }
+			} as any)
+
+			cache.createFromEntityRegistryEvent({
+				data: { entity_entry: makeReg("light.garage", { area_id: "garage" }) }
+			} as any)
+
+			expect(cache.get("light.garage")?.area?.area_id).toBe("garage")
+		})
+	})
+
+	describe("removeFromAreaRegistryEvent()", () => {
+		it("removes area and clears entity area reference", () => {
+			cache.removeFromAreaRegistryEvent({
+				data: { area_id: "kitchen" }
+			} as any)
+
+			expect(cache.get("light.kitchen")?.area).toBeUndefined()
 		})
 	})
 })

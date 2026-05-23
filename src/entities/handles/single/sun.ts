@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
 
 export type SunState = "below_horizon" | "above_horizon"
 
@@ -15,11 +15,11 @@ export function sunEntity(
 	}
 }
 
-export class SunEntity extends BaseEntityHandle<SunState> {
-	constructor(ref: Omit<EntityRef, "domain"> = { entity_id: "sun.sun" }) {
+export class SunEntity extends BaseEntityHandleWithState<SunState> {
+	constructor(ref: Omit<EntityRef, "domains"> = { entity_id: "sun.sun" }) {
 		super({
 			...ref,
-			domain: "sun"
+			domains: ["sun"]
 		})
 	}
 

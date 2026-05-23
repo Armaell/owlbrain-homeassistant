@@ -17,3 +17,7 @@ It also exist handles for multiple entities taking a [EntityTarget](./entity-tar
 const covers = coversEntities({area_id: "ground_floor"})
 covers.close()
 ```
+
+## Managed entities
+Once created using the [managed config section](./managed-entities.md) of the integration, you can control the entities using the following handles:
+`managedBinarySensorEntity`, `managedCoverEntity`, `managedLightEntity`, `managedNumberEntity`, `managedSelectEntity`, `managedSensorEntity`, `managedSwitchEntity`

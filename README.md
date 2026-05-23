@@ -5,10 +5,10 @@ This integration connects OwlBrain scripts to your Home Assistant instance, allo
 
 ## Features
 
-- **[HA service calls](./docs/decorators/utility/inject.md)** — Trigger home assistant actions
-- **[Entity handles](./docs/decorators/utility/only-if.md)** — Easy access to entities state, attributes and actions
-- **[Managed entities](./docs/decorators/utility/only-if.md)** — Using the companion app, create virtual entities controlled from owlbrain
-- **[Entity Target](./docs/decorators/utility/delay.md)** — How to select entities
+- **[HA service calls](./docs/injectable/client.md)** — Trigger home assistant actions
+- **[Entity handles](./docs/entity-handles.md)** — Easy access to entities state, attributes and actions
+- **[Managed entities](./docs/managed-entities.md)** — Using the companion app, create virtual entities controlled from owlbrain
+- **[Entity Target](./docs/entity-target.md)** — How to select entities
 
 ## List of provided decorators
 ### Script
@@ -16,6 +16,7 @@ This integration connects OwlBrain scripts to your Home Assistant instance, allo
 ### Events
 - **[@OnStateChanged](./docs/decorators/events/on-state-changed.md)** — React to entity state change
 - **[@OnZoneChanged](./docs//decorators/events/on-zone-changed.md)** — React to entity zone change
+- **[@OnManagedEntityAction](./docs//decorators/events/on-managed-entity-action.md)** — React to a managed entity action
 
 ## Quickstart
 

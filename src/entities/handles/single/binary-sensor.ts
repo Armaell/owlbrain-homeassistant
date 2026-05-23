@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
 
 export function binarySensorEntity(
 	ref: string | EntityRef | any
@@ -14,11 +14,11 @@ export function binarySensorEntity(
 }
 export type BinarySensorState = "on" | "off" | "unknown" | "unavailable"
 
-export class BinarySensorEntity extends BaseEntityHandle<BinarySensorState> {
-	constructor(ref: Omit<EntityRef, "domain">) {
+export class BinarySensorEntity extends BaseEntityHandleWithState<BinarySensorState> {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "binary_sensor"
+			domains: ["binary_sensor"]
 		})
 	}
 

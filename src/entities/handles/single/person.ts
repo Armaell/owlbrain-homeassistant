@@ -1,6 +1,6 @@
 // person-handle.ts
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
 
 export type PersonState = string
 
@@ -14,11 +14,11 @@ export function personEntity(ref: string | EntityRef | any): PersonEntity {
 	}
 }
 
-export class PersonEntity extends BaseEntityHandle<PersonState> {
-	constructor(ref: Omit<EntityRef, "domain">) {
+export class PersonEntity extends BaseEntityHandleWithState<PersonState> {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "person"
+			domains: ["person"]
 		})
 	}
 

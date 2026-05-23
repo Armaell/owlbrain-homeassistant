@@ -1,5 +1,5 @@
 import { container } from "owlbrain-core"
-import type { HomeAssistantClient } from "../../../client/client"
+import type { Client } from "../../../client/client"
 import type { EntitiesCache } from "../../entities-cache"
 import { type EntityTarget, EntityTargetSchema } from "../../types"
 import { DEFAULT_NAMESPACE } from "../../../integration"
@@ -11,7 +11,7 @@ export interface EntitiesRef extends EntityTarget {
 
 export abstract class BaseEntitiesHandle<STATE = void> {
 	readonly namespace: string
-	protected client: HomeAssistantClient
+	protected client: Client
 	protected cache: EntitiesCache
 
 	readonly target: EntityTarget
@@ -25,10 +25,7 @@ export abstract class BaseEntitiesHandle<STATE = void> {
 			label_id: ref.label_id
 		}
 
-		this.client = container.resolve<HomeAssistantClient>([
-			this.namespace,
-			"client"
-		])
+		this.client = container.resolve<Client>([this.namespace, "client"])
 
 		this.cache = container.resolve<EntitiesCache>([
 			this.namespace,
@@ -108,7 +105,12 @@ export abstract class BaseEntitiesHandle<STATE = void> {
 		service: string,
 		data?: T
 	) {
-		return this.client.action({ domain, service, data, target: this.target })
+		return this.client.hass?.action({
+			domain,
+			service,
+			data,
+			target: this.target
+		})
 	}
 
 	get attributes() {

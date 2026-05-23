@@ -1,30 +1,34 @@
-import type { HomeAssistantWebsocket } from "./websocket"
-import type { ActionCall } from "./types"
+import type { CompanionClient } from "./companion/client"
+import type { CompanionStateMachineActor } from "./companion/connection-manager.state"
+import type { HomeAssistantClient } from "./ws/client"
+import type { WebsocketStateMachineActor } from "./ws/connection-manager.state"
 
-export class HomeAssistantClient {
-	/**
-	 * Websocket requires caller to set whether a response is excepted or not.
-	 * Auto-detect the requirement in behalf of the user
-	 */
-	private servicesRequiringReturnTrue = new Set<string>()
+/**
+ * Exposes Home Assistant websocket client
+ */
+export class Client {
+	private _hass: HomeAssistantClient | null = null
+	private _companion: CompanionClient | null = null
 
-	constructor(private ws: HomeAssistantWebsocket) {}
+	constructor(
+		private wsState: WebsocketStateMachineActor,
+		private companionState: CompanionStateMachineActor
+	) {
+		this.wsState.subscribe((state) => {
+			this._hass = state.context.hassClient
+		})
+		this.companionState.subscribe((state) => {
+			this._companion = state.context.companionClient
+		})
+	}
 
-	async action(args: ActionCall) {
-		try {
-			return await this.ws.performAction({
-				return_response: this.servicesRequiringReturnTrue.has(args.service),
-				...args
-			})
-		} catch (e: any) {
-			if (
-				e.code === "service_validation_error" &&
-				e.translation_key === "service_lacks_response_request"
-			) {
-				this.servicesRequiringReturnTrue.add(args.service)
-				return this.ws.performAction({ ...args, return_response: true })
-			}
-			throw e
-		}
+	/** Access to home assistant commands (if connected to home assistant) */
+	public get hass() {
+		return this._hass
+	}
+
+	/** Access to companion commands (if connected to home assistant and companion is installed) */
+	public get companion() {
+		return this._companion
 	}
 }

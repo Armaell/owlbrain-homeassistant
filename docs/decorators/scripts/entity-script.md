@@ -5,13 +5,15 @@ Use it on a script class to configure:
 - all the other options of the [@Script()](https://github.com/Armaell/owlbrain-core/docs/decorators/scripts/script.md) decorator
 
 ```ts
-@EntityScript({
-  entity_id: "light.kitchen",
-})
+// We create two instances of LightsAutomation, each one for a different light entity
+@EntityScript({ entity_id: "light.kitchen" })
+@EntityScript({ entity_id: "light.bedroom" })
 export class LightsAutomation {
-  // all events handlers will listen to "light.kitchen" by default
+  private light = lightEntity(this) // the entity handler will point to either "light.kitchen" or "light.bedroom" depending of the instance
+
+  // the event handler listen to "light.kitchen" or "light.bedroom" turning `on` depending of the instance
   @OnStateChange({ to: "on" })
-  async onTurningOn(event: OwlEntityUpdatedEvent) { ... }
+    async onTurningOn(event: OwlEntityUpdatedEvent) { ... }
 }
 ```
 

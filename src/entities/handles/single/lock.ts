@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
 
 export type LockState = "locked" | "unlocked" | "unknown" | "unavailable"
 
@@ -13,11 +13,11 @@ export function lockEntity(ref: string | EntityRef | any): LockEntity {
 	}
 }
 
-export class LockEntity extends BaseEntityHandle<LockState> {
-	constructor(ref: Omit<EntityRef, "domain">) {
+export class LockEntity extends BaseEntityHandleWithState<LockState> {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "lock"
+			domains: ["lock"]
 		})
 	}
 

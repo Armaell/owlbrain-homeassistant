@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
 
 export interface MediaPlayerVolumeOptions {
 	volume_level?: number
@@ -30,11 +30,11 @@ export function mediaPlayerEntity(
 	}
 }
 
-export class MediaPlayerEntity extends BaseEntityHandle<MediaPlayerState> {
-	constructor(ref: Omit<EntityRef, "domain">) {
+export class MediaPlayerEntity extends BaseEntityHandleWithState<MediaPlayerState> {
+	constructor(ref: Omit<EntityRef, "domains">) {
 		super({
 			...ref,
-			domain: "media_player"
+			domains: ["media_player"]
 		})
 	}
 
