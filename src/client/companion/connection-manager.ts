@@ -98,7 +98,11 @@ export class CompanionConnectionManager {
 			this.companionState.getSnapshot().context.companionClient
 
 		if (companionClient) {
-			await companionClient.unsubscribe()
+			try {
+				await companionClient.unsubscribe()
+			} catch (e) {
+				this.logger.error("Error while unsubscribing companion client", e)
+			}
 		}
 
 		this.companionState.send({ type: "CLOSED" })
