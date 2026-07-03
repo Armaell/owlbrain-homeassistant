@@ -56,7 +56,7 @@ export class HomeAssistantClient {
 			if (
 				e.code === "service_validation_error" &&
 				e.translation_key === "service_lacks_response_request" &&
-				return_response === true
+				return_response === false
 			) {
 				this.servicesRequiringReturnTrue.add(`${args.domain}.${args.service}`)
 				return this.action({ ...args, return_response: true })
