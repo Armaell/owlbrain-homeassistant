@@ -34,7 +34,11 @@ describe("retryWithExponentialBackoff", () => {
 			.fn()
 			// after first call -> continue
 			.mockReturnValueOnce(true)
+			// after first delay -> continue
+			.mockReturnValueOnce(true)
 			// after second call -> continue
+			.mockReturnValueOnce(true)
+			// after second delay -> continue
 			.mockReturnValueOnce(true)
 			// after third call -> stop
 			.mockReturnValueOnce(false)
@@ -59,7 +63,7 @@ describe("retryWithExponentialBackoff", () => {
 		const result = await promise
 		expect(result).toBe("third")
 
-		expect(shouldContinue).toHaveBeenCalledTimes(3)
+		expect(shouldContinue).toHaveBeenCalledTimes(5)
 	})
 
 	it("caps delay at maxDelay", async () => {
@@ -67,13 +71,19 @@ describe("retryWithExponentialBackoff", () => {
 
 		const shouldContinue = vi
 			.fn()
-			// 1st -> continue
+			// after 1st call -> continue
 			.mockReturnValueOnce(true)
-			// 2nd -> continue
+			// after 1st delay -> continue
 			.mockReturnValueOnce(true)
-			// 3rd -> continue
+			// after 2nd call -> continue
 			.mockReturnValueOnce(true)
-			// 4th -> stop
+			// after 2nd delay -> continue
+			.mockReturnValueOnce(true)
+			// after 3rd call -> continue
+			.mockReturnValueOnce(true)
+			// after 3rd delay -> continue
+			.mockReturnValueOnce(true)
+			// after 4th call -> stop
 			.mockReturnValueOnce(false)
 
 		const initialDelay = 10_000

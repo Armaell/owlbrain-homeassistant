@@ -24,5 +24,7 @@ export async function retryWithExponentialBackoff<T>(
 
 		await new Promise((resolve) => setTimeout(resolve, delay))
 		delay = Math.min(delay * 2, maxDelay)
+
+		if (!shouldContinue()) return returned
 	}
 }
