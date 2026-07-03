@@ -48,24 +48,37 @@ export class WebsocketConnectionManager {
 
 	private async connectToHass() {
 		try {
+			if (this.connection) {
+				this.connection.close()
+			}
+
 			const auth = createLongLivedTokenAuth(
 				this.config.baseUrl,
 				this.config.token
 			)
 
-			this.connection = await createConnection({ auth })
-			const hassClient = new HomeAssistantClient(this.connection)
+			const connection = await createConnection({ auth })
+			this.connection = connection
+			const hassClient = new HomeAssistantClient(connection)
 
-			this.connection.addEventListener("ready", () => {
+			connection.addEventListener("ready", () => {
+				if (this.connection !== connection) {
+					return
+				}
+
 				this.logger.info("Reconnected to Home Assistant")
 				this.wsStateMachine.send({
 					type: "READY",
 					hassClient,
-					connection: this.connection!
+					connection
 				})
 			})
 
-			this.connection.addEventListener("disconnected", () => {
+			connection.addEventListener("disconnected", () => {
+				if (this.connection !== connection) {
+					return
+				}
+
 				this.logger.warn("Connection to Home Assistant lost")
 				this.wsStateMachine.send({ type: "DROPPED" })
 			})
@@ -74,7 +87,7 @@ export class WebsocketConnectionManager {
 			this.wsStateMachine.send({
 				type: "READY",
 				hassClient,
-				connection: this.connection!
+				connection
 			})
 		} catch (error) {
 			this.wsStateMachine.send({ type: "FAILED", error })
