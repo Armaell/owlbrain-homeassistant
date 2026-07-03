@@ -1,4 +1,4 @@
-import type { Connection } from "home-assistant-js-websocket"
+import type { Connection, HaWebSocket } from "home-assistant-js-websocket"
 import {
 	createConnection,
 	createLongLivedTokenAuth
@@ -13,6 +13,9 @@ export class WebsocketConnectionManager {
 	private connection: Connection | null = null
 	private readonly logger: Logger
 	private eventsHandlers: WebsocketEventsHandler
+	private eventUnsubscribers: Array<() => Promise<void>> = []
+	private messageListener: ((ev: MessageEvent) => void) | null = null
+	private messageListenerSocket: HaWebSocket | null = null
 
 	constructor(
 		private config: HomeAssistantIntegrationResolvedConfig,
@@ -96,28 +99,62 @@ export class WebsocketConnectionManager {
 
 	private async setupEventSubscriptions() {
 		try {
+			this.teardownEventSubscriptions()
+
 			for (const [eventType, handler] of Object.entries(
 				this.eventsHandlers.eventHandlers
 			)) {
-				await this.connection?.subscribeEvents((ev) => {
+				const unsubscribe = await this.connection?.subscribeEvents((ev) => {
 					handler(ev).catch((err) => {
 						this.logger.error(`Error in handler for ${eventType}`, err)
 					})
 				}, eventType)
+
+				if (unsubscribe) {
+					this.eventUnsubscribers.push(unsubscribe)
+				}
 			}
 
-			this.connection?.socket?.addEventListener("message", (ev) => {
-				const msg = JSON.parse(ev.data)
+			const socket = this.connection?.socket
+			if (socket) {
+				const messageListener = (ev: MessageEvent) => {
+					const msg = JSON.parse(ev.data)
 
-				void this.eventsHandlers.messageHandlers[msg.type]?.(msg)
-			})
+					void this.eventsHandlers.messageHandlers[msg.type]?.(msg)
+				}
+
+				socket.addEventListener("message", messageListener)
+				this.messageListener = messageListener
+				this.messageListenerSocket = socket
+			}
+
 			this.wsStateMachine.send({ type: "SUBSCRIBE-DONE" })
 		} catch (error) {
 			this.wsStateMachine.send({ type: "SUBSCRIBE-FAILED", error })
 		}
 	}
 
+	private teardownEventSubscriptions() {
+		for (const unsubscribe of this.eventUnsubscribers) {
+			unsubscribe().catch((err: unknown) => {
+				this.logger.error("Error unsubscribing from event", err)
+			})
+		}
+		this.eventUnsubscribers = []
+
+		if (this.messageListener && this.messageListenerSocket) {
+			this.messageListenerSocket.removeEventListener(
+				"message",
+				this.messageListener
+			)
+		}
+		this.messageListener = null
+		this.messageListenerSocket = null
+	}
+
 	async close() {
+		this.teardownEventSubscriptions()
+
 		if (this.connection) {
 			this.connection?.close()
 			this.connection = null

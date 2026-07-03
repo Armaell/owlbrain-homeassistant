@@ -39,7 +39,10 @@ function makeFakeConnection() {
 	}
 
 	const socket = {
-		addEventListener: (type: string, cb: any) => listeners[type].push(cb)
+		addEventListener: (type: string, cb: any) => listeners[type].push(cb),
+		removeEventListener: (type: string, cb: any) => {
+			listeners[type] = listeners[type].filter((l) => l !== cb)
+		}
 	}
 
 	const conn: Partial<Connection> = {
