@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { createTestHarness } from "owlbrain-core/test"
+import { createContainerHarness } from "owlbrain-core/test"
 import { entity } from "./entity"
 import { container } from "owlbrain-core"
 import { MissingEntityIdInScriptDataError } from "../../../errors"
 
 describe("Entity", () => {
-	let containerHarness: ReturnType<typeof createTestHarness>
+	let containerHarness: ReturnType<typeof createContainerHarness>
 	let mockClient: any
 	let mockCache: any
 	let mockScripts: any
 
 	beforeEach(() => {
-		containerHarness = createTestHarness()
+		containerHarness = createContainerHarness()
 		Object.assign(container, containerHarness.container)
 
 		mockClient = {
