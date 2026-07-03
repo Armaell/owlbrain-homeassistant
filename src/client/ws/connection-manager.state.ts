@@ -86,12 +86,10 @@ export const websocketStateMachineDefinition = setup({
 					states: {
 						subscribing: {
 							on: {
-								"SUBSCRIBE-DONE": "done",
-								"SUBSCRIBE-FAILED": { actions: "storeError", target: "failed" }
+								"SUBSCRIBE-DONE": "done"
 							}
 						},
-						done: { type: "final" },
-						failed: { type: "final" }
+						done: { type: "final" }
 					}
 				},
 
@@ -100,22 +98,20 @@ export const websocketStateMachineDefinition = setup({
 					states: {
 						populate: {
 							on: {
-								"ENTITIES-CACHE-POPULATE-DONE": "done",
-								"ENTITIES-CACHE-POPULATE-FAILED": {
-									actions: "storeError",
-									target: "failed"
-								}
+								"ENTITIES-CACHE-POPULATE-DONE": "done"
 							}
 						},
-						done: { type: "final" },
-						failed: { type: "final" }
+						done: { type: "final" }
 					}
 				}
 			},
 			onDone: "ready",
 			on: {
-				"SUBSCRIBE-FAILED": "failed",
-				"ENTITIES-CACHE-POPULATE-FAILED": "failed",
+				"SUBSCRIBE-FAILED": { actions: "storeError", target: "failed" },
+				"ENTITIES-CACHE-POPULATE-FAILED": {
+					actions: "storeError",
+					target: "failed"
+				},
 				"DROPPED": "failed",
 				"CLOSE": "disconnecting"
 			}
