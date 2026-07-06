@@ -1,6 +1,6 @@
 # Entity handles
 ## Single entity
-Utility classes are available for most common entity types: `buttonEntity`, `climateEntity`, `coverEntity`, `entity`, `lightEntity`, `lockEntity`, `mediaPlayerEntity`,`personEntity`, `sensorEntity`, `binarySensorEntity`, `sunEntity`, `switchEntity`, `vacuumEntity`.
+Utility classes are available for most common entity types: `alarmControlPanelEntity`, `buttonEntity`, `climateEntity`, `coverEntity`, `entity`, `lightEntity`, `lockEntity`, `mediaPlayerEntity`,`personEntity`, `sensorEntity`, `binarySensorEntity`, `sunEntity`, `switchEntity`, `vacuumEntity`.
 
 They allow to make simpler service calls:
 
@@ -10,7 +10,7 @@ light.turnOn()
 ```
 
 ## Multiple entities
-It also exist handles for multiple entities taking a [EntityTarget](./entity-target) as selector: `buttonsEntities`, `climatesEntities`, `coversEntities`, `entities`, `lightsEntities`, `locksEntities`, `mediaPlayersEntities`,`personsEntities`, `sensorsEntities`, `binarySensorsEntities`, `switchesEntities`, `vacuumEntities`.
+It also exist handles for multiple entities taking a [EntityTarget](./entity-target) as selector: `alarmControlPanelEntities`, `buttonsEntities`, `climatesEntities`, `coversEntities`, `entities`, `lightsEntities`, `locksEntities`, `mediaPlayersEntities`,`personsEntities`, `sensorsEntities`, `binarySensorsEntities`, `switchesEntities`, `vacuumEntities`.
 
 
 ```ts
