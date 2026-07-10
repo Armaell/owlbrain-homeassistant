@@ -14,6 +14,10 @@ export type OwlManagedConfig = {
 
 type SyncEntry = { id: string; kind: "entity" | "device" }
 
+function syncEntryKey(entry: SyncEntry): string {
+	return `${entry.kind}:${entry.id}`
+}
+
 export class ManagedRegistry {
 	private readonly logger: Logger
 
@@ -24,7 +28,7 @@ export class ManagedRegistry {
 	 * List of entities/devices to upsert to the companion
 	 * This delay the command until the websocket is ready
 	 */
-	private unsynced = new Set<SyncEntry>()
+	private unsynced = new Map<string, SyncEntry>()
 
 	constructor(
 		config: OwlManagedConfig | undefined,
@@ -38,30 +42,37 @@ export class ManagedRegistry {
 		config?.entities?.forEach((entity) => this.addEntity(entity))
 
 		companionState.subscribe((state) => {
-			if (state.matches("available")) void this.sync()
+			if (state.matches("available"))
+				void this.sync().catch((e) =>
+					this.logger.error("Unexpected error while syncing with companion", e)
+				)
 		})
 	}
 
 	addEntity(entity: CompanionUpsertEntity) {
 		this.entities.set(entity.entity_id, entity)
-		this.unsynced.add({ id: entity.entity_id, kind: "entity" })
+		const entry: SyncEntry = { id: entity.entity_id, kind: "entity" }
+		this.unsynced.set(syncEntryKey(entry), entry)
 	}
 
 	addDevice(device: CompanionUpsertDevice) {
 		this.devices.set(device.device_id, device)
-		this.unsynced.add({ id: device.device_id, kind: "device" })
+		const entry: SyncEntry = { id: device.device_id, kind: "device" }
+		this.unsynced.set(syncEntryKey(entry), entry)
 	}
 
 	async sync() {
 		// Upsert
+		let companionUnavailable = false
 		for (const entry of Array.from(this.unsynced.values())) {
 			try {
 				if (entry.kind === "device") await this.syncDevice(entry)
 				if (entry.kind === "entity") await this.syncEntity(entry)
-				this.unsynced.delete(entry)
+				this.unsynced.delete(syncEntryKey(entry))
 			} catch (e) {
 				if (e instanceof CompanionNotAvailableError) {
 					this.logger.error(e.message)
+					companionUnavailable = true
 					break
 				}
 				this.logger.error(
@@ -71,9 +82,19 @@ export class ManagedRegistry {
 			}
 		}
 
+		if (companionUnavailable) return
+
 		// Delete missing
-		await this.deleteRemovedEntities()
-		await this.deleteRemovedDevices()
+		try {
+			await this.deleteRemovedEntities()
+			await this.deleteRemovedDevices()
+		} catch (e) {
+			if (e instanceof CompanionNotAvailableError) {
+				this.logger.error(e.message)
+				return
+			}
+			throw e
+		}
 	}
 
 	private async syncDevice(entry: SyncEntry) {

@@ -77,7 +77,7 @@ export class CompanionClient {
 	 */
 	async unsubscribe(): Promise<void> {
 		return this.sendMessagePromise({
-			type: "owlbrain/subscribe",
+			type: "owlbrain/unsubscribe",
 			namespace: this.config.name
 		})
 	}

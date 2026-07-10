@@ -49,10 +49,17 @@ export class CompanionConnectionManager {
 		companionState.subscribe((state) => {
 			if (state.matches("checking") && this.connection) {
 				const companionClient = new CompanionClient(config, this.connection)
-				void this.checkingAvailability(companionClient)
+				void this.checkingAvailability(companionClient).catch((e) =>
+					this.logger.error("Unexpected error while checking companion", e)
+				)
 			}
 			if (state.matches("disconnecting")) {
-				void this.close()
+				void this.close().catch((e) =>
+					this.logger.error(
+						"Unexpected error while closing companion client",
+						e
+					)
+				)
 			}
 		})
 	}
@@ -78,6 +85,12 @@ export class CompanionConnectionManager {
 				} catch (e) {
 					if (e instanceof CompanionNotAvailableError) {
 						return
+					} else if (e instanceof CompanionVersionNotCompatibleError) {
+						this.logger.error(
+							"Companion version is not compatible, disabling companion features until Home Assistant reconnects",
+							e
+						)
+						this.companionState.send({ type: "UNAVAILABLE" })
 					} else {
 						this.logger.error("Error while checking companion presence", e)
 						this.companionState.send({ type: "UNAVAILABLE" })

@@ -158,8 +158,12 @@ describe("CompanionConnectionManager", () => {
 		expect(versionMock).toHaveBeenCalledTimes(1)
 
 		expect(fakeLogger.error).toHaveBeenCalledWith(
-			"Error while checking companion presence",
+			"Companion version is not compatible, disabling companion features until Home Assistant reconnects",
 			expect.any(CompanionVersionNotCompatibleError)
+		)
+		expect(fakeLogger.error).not.toHaveBeenCalledWith(
+			"Error while checking companion presence",
+			expect.anything()
 		)
 
 		expectState(companionActor, "unavailable")

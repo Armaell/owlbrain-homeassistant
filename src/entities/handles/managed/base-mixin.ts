@@ -10,10 +10,11 @@ interface PublicBaseEntityHandle {
 	entity_id: string
 }
 
+const clients = new WeakMap<object, Client>()
+
 export function ManagedEntity<
 	TBase extends Constructor<PublicBaseEntityHandle>
 >(Base: TBase) {
-	let client: Client | undefined = undefined
 	return class ManagedEntity extends Base {
 		constructor(...args: any[]) {
 			super(...args)
@@ -32,7 +33,7 @@ export function ManagedEntity<
 				)
 			}
 
-			client = container.resolve<Client>([this.namespace, "client"])
+			clients.set(this, container.resolve<Client>([this.namespace, "client"]))
 		}
 
 		/**
@@ -41,7 +42,7 @@ export function ManagedEntity<
 		 * If an attribute is not specified, its current value will be kept
 		 */
 		public async setData(state: Record<string, any>) {
-			await client?.companion?.updateEntity({
+			await clients.get(this)?.companion?.updateEntity({
 				entity_id: this.entity_id,
 				...state
 			})
