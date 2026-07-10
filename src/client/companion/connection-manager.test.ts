@@ -88,7 +88,6 @@ function initializeWs(wsActor: any, connection: Connection) {
 describe("CompanionConnectionManager", () => {
 	let wsActor: ReturnType<typeof createActor>
 	let companionActor: ReturnType<typeof createActor>
-	let manager: CompanionConnectionManager
 	let fakeConnection: Connection
 
 	beforeEach(() => {
@@ -99,7 +98,7 @@ describe("CompanionConnectionManager", () => {
 		wsActor = createActor(websocketStateMachineDefinition)
 		companionActor = createActor(companionStateMachineDefinition)
 
-		manager = new CompanionConnectionManager(
+		new CompanionConnectionManager(
 			fakeConfig,
 			{} as any,
 			wsActor,

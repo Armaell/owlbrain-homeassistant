@@ -99,7 +99,6 @@ function expectState(actor: any, expected: any) {
 
 describe("WebsocketConnectionManager", () => {
 	let fakeConn: ReturnType<typeof makeFakeConnection>
-	let manager: WebsocketConnectionManager
 	let actor: ReturnType<typeof createActor>
 
 	beforeEach(() => {
@@ -116,12 +115,7 @@ describe("WebsocketConnectionManager", () => {
 
 		actor = createActor(websocketStateMachineDefinition)
 
-		manager = new WebsocketConnectionManager(
-			fakeConfig,
-			actor,
-			fakeEventBus,
-			fakeLogger
-		)
+		new WebsocketConnectionManager(fakeConfig, actor, fakeEventBus, fakeLogger)
 	})
 
 	it("nominal: connects → initializes → subscribes → ready", async () => {

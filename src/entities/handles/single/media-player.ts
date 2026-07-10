@@ -11,12 +11,7 @@ export interface MediaPlayerPlayMediaOptions {
 }
 
 export type MediaPlayerState =
-	| "playing"
-	| "paused"
-	| "idle"
-	| "off"
-	| "unknown"
-	| "unavailable"
+	"playing" | "paused" | "idle" | "off" | "unknown" | "unavailable"
 
 export function mediaPlayerEntity(
 	ref: string | EntityRef | any

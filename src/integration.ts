@@ -65,13 +65,8 @@ export const HomeAssistantIntegration =
 			logger
 		)
 
-		const wsConnectionManager = new WebsocketConnectionManager(
-			config,
-			wsStateMachine,
-			eventBus,
-			logger
-		)
-		const companionConnectionManager = new CompanionConnectionManager(
+		new WebsocketConnectionManager(config, wsStateMachine, eventBus, logger)
+		new CompanionConnectionManager(
 			config,
 			client,
 			wsStateMachine,

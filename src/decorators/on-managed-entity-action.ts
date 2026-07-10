@@ -11,8 +11,7 @@ export interface OnManagedEntityActionConfig extends EntityTarget {
 	action?: string
 }
 export type OnManagedEntityActionReturn<TData = Record<string, any>> =
-	| TData
-	| undefined
+	TData | undefined
 
 /**
  * Decorator that runs a method whenever a matching managed entity action is triggered.

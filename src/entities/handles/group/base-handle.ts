@@ -22,6 +22,7 @@ export abstract class BaseEntitiesHandle<STATE = void> {
 			area_id: ref.area_id,
 			device_id: ref.device_id,
 			entity_id: ref.entity_id,
+			floor_id: ref.floor_id,
 			label_id: ref.label_id
 		}
 
@@ -40,6 +41,7 @@ export abstract class BaseEntitiesHandle<STATE = void> {
 		const area_id = scriptData?.["area_id"]
 		const device_id = scriptData?.["device_id"]
 		const entity_id = scriptData?.["entity_id"]
+		const floor_id = scriptData?.["floor_id"]
 		const label_id = scriptData?.["label_id"]
 
 		const parsedEntityTarget = EntityTargetSchema.safeParse(scriptData)
@@ -52,6 +54,7 @@ export abstract class BaseEntitiesHandle<STATE = void> {
 			area_id,
 			device_id,
 			entity_id,
+			floor_id,
 			label_id
 		}
 	}
