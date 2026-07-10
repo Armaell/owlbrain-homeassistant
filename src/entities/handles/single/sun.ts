@@ -51,13 +51,21 @@ export class SunEntity extends BaseEntityHandleWithState<SunState> {
 		return new Date(value)
 	}
 
+	private isSameDay(a: Date, b: Date): boolean {
+		return (
+			a.getFullYear() === b.getFullYear() &&
+			a.getMonth() === b.getMonth() &&
+			a.getDate() === b.getDate()
+		)
+	}
+
 	private isBefore(time?: string): boolean | undefined {
 		if (!time) return undefined
 
 		const next = new Date(time)
 		const now = new Date()
 
-		if (next.getDate() !== now.getDate()) {
+		if (!this.isSameDay(next, now)) {
 			return false
 		}
 
@@ -70,7 +78,7 @@ export class SunEntity extends BaseEntityHandleWithState<SunState> {
 		const next = new Date(time)
 		const now = new Date()
 
-		if (next.getDate() !== now.getDate()) {
+		if (!this.isSameDay(next, now)) {
 			return true
 		}
 
