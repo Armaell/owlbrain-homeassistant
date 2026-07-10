@@ -42,6 +42,10 @@ export class ClimateEntities extends BaseEntitiesHandle<ClimateState> {
 	}
 
 	hvacModes() {
-		return this.getAttributesNamed("hvac_mode")
+		return this.states
+	}
+
+	availableHvacModes() {
+		return this.getAttributesNamed("hvac_modes")
 	}
 }

@@ -6,6 +6,7 @@ export interface LightColorOptions {
 	rgbw?: [number, number, number, number]
 	rgbww?: [number, number, number, number, number]
 	color_temp?: number
+	color_temp_kelvin?: number
 	hs_color?: [number, number]
 }
 
@@ -67,7 +68,8 @@ export class LightEntity extends BaseEntityHandleWithState<LightState> {
 	}
 
 	setBrightnessPercent(percent: number) {
-		const brightness = Math.round((percent / 100) * 255)
+		const clamped = Math.max(0, Math.min(100, percent))
+		const brightness = Math.round((clamped / 100) * 255)
 		return this.turnOn({ brightness })
 	}
 
@@ -76,7 +78,7 @@ export class LightEntity extends BaseEntityHandleWithState<LightState> {
 	}
 
 	setColorTemp(kelvin: number) {
-		return this.turnOn({ color_temp: kelvin })
+		return this.turnOn({ color_temp_kelvin: kelvin })
 	}
 
 	setEffect(effect: string) {

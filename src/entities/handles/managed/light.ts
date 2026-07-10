@@ -11,7 +11,7 @@ import { ManagedEntity } from "./base-mixin"
 type ManagedLightEntityData = {
 	state?: LightState
 	brightness?: number
-	color_temp?: number
+	color_temp_kelvin?: number
 	rgb_color?: [number, number, number]
 	hs_color?: [number, number]
 }
@@ -39,7 +39,8 @@ export class ManagedLight extends ManagedEntity<typeof LightEntity>(
 	}
 
 	async setBrightnessPercent(percent: number): Promise<undefined> {
-		const brightness = Math.round((percent / 100) * 255)
+		const clamped = Math.max(0, Math.min(100, percent))
+		const brightness = Math.round((clamped / 100) * 255)
 		await this.setData({ state: "on", brightness })
 	}
 
@@ -48,6 +49,6 @@ export class ManagedLight extends ManagedEntity<typeof LightEntity>(
 	}
 
 	async setColorTemp(kelvin: number): Promise<undefined> {
-		await this.setData({ state: "on", color_temp: kelvin })
+		await this.setData({ state: "on", color_temp_kelvin: kelvin })
 	}
 }

@@ -14,19 +14,19 @@ export class NumberEntity extends BaseEntityHandleWithState<NumberState> {
 		})
 	}
 
-	get min(): number {
+	get min(): number | undefined {
 		return this.attributes?.min
 	}
 
-	get max(): number {
+	get max(): number | undefined {
 		return this.attributes?.max
 	}
 
-	get step(): number {
+	get step(): number | undefined {
 		return this.attributes?.step
 	}
 
-	get mode(): "slider" | "box" {
-		return this.attributes?.step
+	get mode(): "auto" | "slider" | "box" | undefined {
+		return this.attributes?.mode
 	}
 }

@@ -44,7 +44,8 @@ export class LightEntities extends BaseEntitiesHandle<LightState> {
 	}
 
 	setBrightnessPercent(percent: number) {
-		const raw = Math.round((percent / 100) * 255)
+		const clamped = Math.max(0, Math.min(100, percent))
+		const raw = Math.round((clamped / 100) * 255)
 		return this.turnOn({ brightness: raw })
 	}
 
@@ -53,7 +54,7 @@ export class LightEntities extends BaseEntitiesHandle<LightState> {
 	}
 
 	setColorTemp(kelvin: number) {
-		return this.turnOn({ color_temp: kelvin })
+		return this.turnOn({ color_temp_kelvin: kelvin })
 	}
 
 	setEffect(effect: string) {

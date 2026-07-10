@@ -38,6 +38,10 @@ export class ClimateEntity extends BaseEntityHandleWithState<ClimateState> {
 	}
 
 	get hvacMode(): string | undefined {
-		return this.attributes?.hvac_mode
+		return this.state
+	}
+
+	get hvacModes(): string[] | undefined {
+		return this.attributes?.hvac_modes
 	}
 }
