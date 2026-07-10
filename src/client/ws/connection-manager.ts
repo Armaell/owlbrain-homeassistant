@@ -118,9 +118,25 @@ export class WebsocketConnectionManager {
 			const socket = this.connection?.socket
 			if (socket) {
 				const messageListener = (ev: MessageEvent) => {
-					const msg = JSON.parse(ev.data)
+					let msg: unknown
+					try {
+						msg = JSON.parse(ev.data)
+					} catch (error) {
+						this.logger.error("Received non-JSON WS message", error)
+						return
+					}
 
-					void this.eventsHandlers.messageHandlers[msg.type]?.(msg)
+					if (
+						typeof msg !== "object" ||
+						msg === null ||
+						typeof (msg as { type?: unknown }).type !== "string"
+					) {
+						return
+					}
+
+					void this.eventsHandlers.messageHandlers[
+						(msg as { type: string }).type
+					]?.(msg)
 				}
 
 				socket.addEventListener("message", messageListener)

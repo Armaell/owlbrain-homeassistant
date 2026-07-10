@@ -29,7 +29,7 @@ export const companionStateMachineDefinition = setup({
 		})
 	}
 }).createMachine({
-	id: "ws",
+	id: "companion",
 	initial: "unavailable",
 
 	context: {
