@@ -1,6 +1,6 @@
 import type { OnManagedEntityActionReturn } from "../../../decorators/on-managed-entity-action"
 import type { OwlManagedEntityActionEvent } from "../../../types"
-import { BaseEntityHandle, type EntityRef } from "../single/base-handle"
+import { type EntityRef, resolveEntityRef } from "../single/base-handle"
 import {
 	type LightColorOptions,
 	LightEntity,
@@ -24,13 +24,7 @@ export type OnManagedLightEntityActionReturn =
 export function managedLightEntity(
 	ref: string | EntityRef | any
 ): ManagedLight {
-	if (typeof ref === "string") {
-		return new ManagedLight({ entity_id: ref })
-	} else if (typeof ref === "object") {
-		return new ManagedLight(ref)
-	} else {
-		return new ManagedLight(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new ManagedLight(resolveEntityRef(ref))
 }
 
 export class ManagedLight extends ManagedEntity<typeof LightEntity>(

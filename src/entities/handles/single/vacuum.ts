@@ -1,16 +1,10 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export type VacuumState = string
 
 export function vacuumEntity(ref: string | EntityRef | any): VacuumEntity {
-	if (typeof ref === "string") {
-		return new VacuumEntity({ entity_id: ref })
-	} else if (typeof ref === "object") {
-		return new VacuumEntity(ref)
-	} else {
-		return new VacuumEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new VacuumEntity(resolveEntityRef(ref))
 }
 
 export class VacuumEntity extends BaseEntityHandleWithState<VacuumState> {

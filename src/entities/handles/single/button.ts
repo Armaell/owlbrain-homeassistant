@@ -1,14 +1,8 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, resolveEntityRef } from "./base-handle"
 
 export function buttonEntity(ref: string | EntityRef | any): ButtonEntity {
-	if (typeof ref === "string") {
-		return new ButtonEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new ButtonEntity(ref)
-	} else {
-		return new ButtonEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new ButtonEntity(resolveEntityRef(ref))
 }
 
 export class ButtonEntity extends BaseEntityHandle {

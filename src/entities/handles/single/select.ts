@@ -1,14 +1,8 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export function selectEntity(ref: string | EntityRef | any): SelectEntity {
-	if (typeof ref === "string") {
-		return new SelectEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new SelectEntity(ref)
-	} else {
-		return new SelectEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new SelectEntity(resolveEntityRef(ref))
 }
 export type SelectState = string
 

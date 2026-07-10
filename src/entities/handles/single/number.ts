@@ -1,14 +1,8 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export function numberEntity(ref: string | EntityRef | any): NumberEntity {
-	if (typeof ref === "string") {
-		return new NumberEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new NumberEntity(ref)
-	} else {
-		return new NumberEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new NumberEntity(resolveEntityRef(ref))
 }
 export type NumberState = string
 

@@ -1,16 +1,10 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export type SwitchState = "on" | "off" | "unknown" | "unavailable"
 
 export function switchEntity(ref: string | EntityRef | any): SwitchEntity {
-	if (typeof ref === "string") {
-		return new SwitchEntity({ entity_id: ref })
-	} else if (typeof ref === "object") {
-		return new SwitchEntity(ref)
-	} else {
-		return new SwitchEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new SwitchEntity(resolveEntityRef(ref))
 }
 
 export class SwitchEntity extends BaseEntityHandleWithState<SwitchState> {

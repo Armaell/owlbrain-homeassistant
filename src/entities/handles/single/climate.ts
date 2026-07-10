@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export interface ClimateSetTemperatureOptions {
 	temperature?: number
@@ -11,13 +11,7 @@ export interface ClimateSetTemperatureOptions {
 export type ClimateState = string
 
 export function climateEntity(ref: string | EntityRef | any): ClimateEntity {
-	if (typeof ref === "string") {
-		return new ClimateEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new ClimateEntity(ref)
-	} else {
-		return new ClimateEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new ClimateEntity(resolveEntityRef(ref))
 }
 export class ClimateEntity extends BaseEntityHandleWithState<ClimateState> {
 	constructor(ref: Omit<EntityRef, "domains">) {

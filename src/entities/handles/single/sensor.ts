@@ -1,14 +1,8 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle } from "./base-handle"
+import { BaseEntityHandle, resolveEntityRef } from "./base-handle"
 
 export function sensorEntity(ref: string | EntityRef | any): SensorEntity {
-	if (typeof ref === "string") {
-		return new SensorEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new SensorEntity(ref)
-	} else {
-		return new SensorEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new SensorEntity(resolveEntityRef(ref))
 }
 export type SensorState = string
 

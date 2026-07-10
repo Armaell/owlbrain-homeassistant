@@ -1,17 +1,11 @@
 // person-handle.ts
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export type PersonState = string
 
 export function personEntity(ref: string | EntityRef | any): PersonEntity {
-	if (typeof ref === "string") {
-		return new PersonEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new PersonEntity(ref)
-	} else {
-		return new PersonEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new PersonEntity(resolveEntityRef(ref))
 }
 
 export class PersonEntity extends BaseEntityHandleWithState<PersonState> {

@@ -1,6 +1,6 @@
 import type { OnManagedEntityActionReturn } from "../../../decorators/on-managed-entity-action"
 import type { OwlManagedEntityActionEvent } from "../../../types"
-import { BaseEntityHandle, type EntityRef } from "../single/base-handle"
+import { type EntityRef, resolveEntityRef } from "../single/base-handle"
 import { CoverEntity, type CoverState } from "../single/cover"
 import { ManagedEntity } from "./base-mixin"
 
@@ -18,13 +18,7 @@ export type OnManagedCoverEntityActionReturn =
 export function managedCoverEntity(
 	ref: string | EntityRef | any
 ): ManagedCover {
-	if (typeof ref === "string") {
-		return new ManagedCover({ entity_id: ref })
-	} else if (typeof ref === "object") {
-		return new ManagedCover(ref)
-	} else {
-		return new ManagedCover(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new ManagedCover(resolveEntityRef(ref))
 }
 
 export class ManagedCover extends ManagedEntity<typeof CoverEntity>(

@@ -1,6 +1,6 @@
 import type { OnManagedEntityActionReturn } from "../../../decorators/on-managed-entity-action"
 import type { OwlManagedEntityActionEvent } from "../../../types"
-import { BaseEntityHandle, type EntityRef } from "../single/base-handle"
+import { type EntityRef, resolveEntityRef } from "../single/base-handle"
 import { SelectEntity } from "../single/select"
 import { ManagedEntity } from "./base-mixin"
 
@@ -16,13 +16,7 @@ export type OnManagedSelectEntityActionReturn =
 export function managedSelectEntity(
 	ref: string | EntityRef | any
 ): ManagedSelect {
-	if (typeof ref === "string") {
-		return new ManagedSelect({ entity_id: ref })
-	} else if (typeof ref === "object") {
-		return new ManagedSelect(ref)
-	} else {
-		return new ManagedSelect(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new ManagedSelect(resolveEntityRef(ref))
 }
 
 export class ManagedSelect extends ManagedEntity<typeof SelectEntity>(

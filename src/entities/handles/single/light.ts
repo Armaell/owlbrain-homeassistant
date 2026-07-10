@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export interface LightColorOptions {
 	rgb?: [number, number, number]
@@ -27,13 +27,7 @@ export interface LightTurnOffOptions {
 export type LightState = "on" | "off" | "unknown" | "unavailable"
 
 export function lightEntity(ref: string | EntityRef | any): LightEntity {
-	if (typeof ref === "string") {
-		return new LightEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new LightEntity(ref)
-	} else {
-		return new LightEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new LightEntity(resolveEntityRef(ref))
 }
 
 export class LightEntity extends BaseEntityHandleWithState<LightState> {

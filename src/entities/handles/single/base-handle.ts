@@ -85,6 +85,18 @@ export abstract class BaseEntityHandle {
 	}
 }
 
+export function resolveEntityRef(
+	ref: string | EntityRef | any
+): Omit<EntityRef, "domains"> {
+	if (typeof ref === "string") {
+		return { entity_id: ref }
+	}
+	if (typeof ref === "object" && ref !== null && "entity_id" in ref) {
+		return ref
+	}
+	return BaseEntityHandle.fromScriptInstance(ref)
+}
+
 export abstract class BaseEntityHandleWithState<
 	STATE
 > extends BaseEntityHandle {

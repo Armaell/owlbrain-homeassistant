@@ -1,5 +1,5 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export interface MediaPlayerVolumeOptions {
 	volume_level?: number
@@ -21,13 +21,7 @@ export type MediaPlayerState =
 export function mediaPlayerEntity(
 	ref: string | EntityRef | any
 ): MediaPlayerEntity {
-	if (typeof ref === "string") {
-		return new MediaPlayerEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new MediaPlayerEntity(ref)
-	} else {
-		return new MediaPlayerEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new MediaPlayerEntity(resolveEntityRef(ref))
 }
 
 export class MediaPlayerEntity extends BaseEntityHandleWithState<MediaPlayerState> {

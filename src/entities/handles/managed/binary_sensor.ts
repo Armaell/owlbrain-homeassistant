@@ -1,5 +1,5 @@
 import type { OnManagedEntityActionReturn } from "../../../decorators/on-managed-entity-action"
-import { BaseEntityHandle, type EntityRef } from "../single/base-handle"
+import { type EntityRef, resolveEntityRef } from "../single/base-handle"
 import {
 	BinarySensorEntity,
 	type BinarySensorState
@@ -17,13 +17,7 @@ export type OnManagedBinarySensorEntityActionReturn =
 export function managedBinarySensorEntity(
 	ref: string | EntityRef | any
 ): ManagedBinarySensor {
-	if (typeof ref === "string") {
-		return new ManagedBinarySensor({ entity_id: ref })
-	} else if (typeof ref === "object") {
-		return new ManagedBinarySensor(ref)
-	} else {
-		return new ManagedBinarySensor(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new ManagedBinarySensor(resolveEntityRef(ref))
 }
 
 export class ManagedBinarySensor extends ManagedEntity<

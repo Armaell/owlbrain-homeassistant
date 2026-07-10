@@ -53,9 +53,11 @@ export const ManagedEntityScript = buildScriptDecorator(
 		if (scriptData?.device) managedRegistry.addDevice(scriptData.device)
 
 		return {
-			scriptData,
-			// mirror @EntityScript
-			entity_id: scriptData.entity.entity_id
+			scriptData: {
+				...scriptData,
+				// mirror @EntityScript
+				entity_id: scriptData.entity.entity_id
+			}
 		}
 	}
 )

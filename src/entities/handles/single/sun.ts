@@ -1,18 +1,12 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export type SunState = "below_horizon" | "above_horizon"
 
 export function sunEntity(
 	ref: string | EntityRef | any = "sun.sun"
 ): SunEntity {
-	if (typeof ref === "string") {
-		return new SunEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new SunEntity(ref)
-	} else {
-		return new SunEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new SunEntity(resolveEntityRef(ref))
 }
 
 export class SunEntity extends BaseEntityHandleWithState<SunState> {

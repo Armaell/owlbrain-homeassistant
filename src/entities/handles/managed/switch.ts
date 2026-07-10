@@ -1,6 +1,6 @@
 import type { OnManagedEntityActionReturn } from "../../../decorators/on-managed-entity-action"
 import type { OwlManagedEntityActionEvent } from "../../../types"
-import { BaseEntityHandle, type EntityRef } from "../single/base-handle"
+import { type EntityRef, resolveEntityRef } from "../single/base-handle"
 import { SwitchEntity, type SwitchState } from "../single/switch"
 import { ManagedEntity } from "./base-mixin"
 
@@ -16,13 +16,7 @@ export type OnManagedSwitchEntityActionReturn =
 export function managedSwitchEntity(
 	ref: string | EntityRef | any
 ): ManagedSwitch {
-	if (typeof ref === "string") {
-		return new ManagedSwitch({ entity_id: ref })
-	} else if (typeof ref === "object") {
-		return new ManagedSwitch(ref)
-	} else {
-		return new ManagedSwitch(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new ManagedSwitch(resolveEntityRef(ref))
 }
 
 export class ManagedSwitch extends ManagedEntity<typeof SwitchEntity>(

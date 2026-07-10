@@ -1,6 +1,6 @@
 import type { OnManagedEntityActionReturn } from "../../../decorators/on-managed-entity-action"
 import type { OwlManagedEntityActionEvent } from "../../../types"
-import { BaseEntityHandle, type EntityRef } from "../single/base-handle"
+import { type EntityRef, resolveEntityRef } from "../single/base-handle"
 import { SensorEntity, type SensorState } from "../single/sensor"
 import { ManagedEntity } from "./base-mixin"
 
@@ -16,13 +16,7 @@ export type OnManagedSensorEntityActionReturn =
 export function managedSensorEntity(
 	ref: string | EntityRef | any
 ): ManagedSensor {
-	if (typeof ref === "string") {
-		return new ManagedSensor({ entity_id: ref })
-	} else if (typeof ref === "object") {
-		return new ManagedSensor(ref)
-	} else {
-		return new ManagedSensor(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new ManagedSensor(resolveEntityRef(ref))
 }
 
 export class ManagedSensor extends ManagedEntity<typeof SensorEntity>(

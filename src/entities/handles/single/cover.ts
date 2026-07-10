@@ -1,14 +1,8 @@
 import type { EntityRef } from "./base-handle"
-import { BaseEntityHandle, BaseEntityHandleWithState } from "./base-handle"
+import { BaseEntityHandleWithState, resolveEntityRef } from "./base-handle"
 
 export function coverEntity(ref: string | EntityRef | any): CoverEntity {
-	if (typeof ref === "string") {
-		return new CoverEntity({ entity_id: ref })
-	} else if (typeof ref === "object" && "entity_id" in ref) {
-		return new CoverEntity(ref)
-	} else {
-		return new CoverEntity(BaseEntityHandle.fromScriptInstance(ref))
-	}
+	return new CoverEntity(resolveEntityRef(ref))
 }
 
 export type CoverState = "open" | "closed" | "opening" | "closing"
