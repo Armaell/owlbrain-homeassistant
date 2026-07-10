@@ -48,9 +48,7 @@ export class EntitiesCache {
 			const entities = (await this.client.hass?.getEntityRegistryList()) ?? []
 			const areas = (await this.client.hass?.getAreaRegistryList()) ?? []
 
-			this.states.clear()
-			this.entities.clear()
-			this.clearCache()
+			this.reset()
 
 			for (const s of states) this.states.set(s.entity_id, s)
 			for (const e of entities) this.entities.set(e.entity_id, e)
@@ -75,7 +73,8 @@ export class EntitiesCache {
 	}
 
 	*values(): Iterable<HAEntity> {
-		for (const entityId of this.entities.keys()) {
+		const entityIds = new Set([...this.states.keys(), ...this.entities.keys()])
+		for (const entityId of entityIds) {
 			const ent = this.get(entityId)
 			if (ent) yield ent
 		}
@@ -113,14 +112,15 @@ export class EntitiesCache {
 			const ids = Array.isArray(target.device_id)
 				? target.device_id
 				: [target.device_id]
-			ok ||= ids.includes(cachedEntity.device_id!)
+			ok ||=
+				cachedEntity.device_id != null && ids.includes(cachedEntity.device_id)
 		}
 
 		if (target.area_id) {
 			const ids = Array.isArray(target.area_id)
 				? target.area_id
 				: [target.area_id]
-			ok ||= ids.includes(cachedEntity.area_id!)
+			ok ||= cachedEntity.area_id != null && ids.includes(cachedEntity.area_id)
 		}
 
 		if (target.label_id) {
@@ -148,7 +148,7 @@ export class EntitiesCache {
 	resolveTarget(target: HassServiceTarget): HAEntity[] {
 		const cacheKey = JSON.stringify(target)
 		if (this.resolvesCache.has(cacheKey)) {
-			return this.resolvesCache.get(cacheKey)!
+			return [...this.resolvesCache.get(cacheKey)!]
 		}
 
 		const result: HAEntity[] = []
@@ -158,7 +158,7 @@ export class EntitiesCache {
 		}
 
 		this.resolvesCache.set(cacheKey, result)
-		return result
+		return [...result]
 	}
 
 	updateFromStateChangedEvent(ev: HAStateChangedEvent) {
@@ -228,5 +228,12 @@ export class EntitiesCache {
 	private clearCache() {
 		this.matchesCache.clear()
 		this.resolvesCache.clear()
+	}
+
+	private reset() {
+		this.states.clear()
+		this.entities.clear()
+		this.areas.clear()
+		this.clearCache()
 	}
 }
