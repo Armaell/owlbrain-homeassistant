@@ -61,13 +61,8 @@ export const OnZoneChange = buildEventDecorator(
 					})
 				)
 					return false
-				if (
-					eventConfig.from &&
-					event.data.old_state?.state !== eventConfig.from
-				)
-					return false
-				if (eventConfig.to && event.data.new_state?.state !== eventConfig.to)
-					return false
+				if (eventConfig.from && event.from !== eventConfig.from) return false
+				if (eventConfig.to && event.to !== eventConfig.to) return false
 				return true
 			},
 			eventNamespace,

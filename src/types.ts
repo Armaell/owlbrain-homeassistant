@@ -3,8 +3,8 @@ import type { HAStateChangedEvent } from "./client/ws/types"
 
 export interface OwlEntityUpdatedEvent extends OwlEvent, HAStateChangedEvent {}
 export interface OwlZoneChangedEvent extends OwlEvent, HAStateChangedEvent {
-	from: string
-	to: string
+	from: string | null
+	to: string | null
 }
 export interface OwlManagedEntityActionEvent<
 	TData = Record<string, any>

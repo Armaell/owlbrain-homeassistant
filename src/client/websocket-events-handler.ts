@@ -7,6 +7,7 @@ import type {
 	OwlZoneChangedEvent
 } from "../types"
 import type { EntitiesCache } from "../entities/entities-cache"
+import { getDomain } from "../entities/utils"
 import type {
 	HAAreaRegistryCreatedEvent,
 	HAAreaRegistryRemovedEvent,
@@ -98,16 +99,12 @@ export class WebsocketEventsHandler {
 	 */
 	private async onZoneChange(ev: HAStateChangedEvent) {
 		const { entity_id, old_state, new_state } = ev.data
-		const isDeviceTracker = entity_id.startsWith("device_tracker.")
+		const domain = getDomain(entity_id)
+		const isZoneTrackable = domain === "device_tracker" || domain === "person"
+		if (!isZoneTrackable) return
 
-		let fromZone = null
-		if (old_state) {
-			fromZone = isDeviceTracker
-				? old_state.state
-				: (old_state?.attributes?.zone ?? null)
-		}
-		const toZone =
-			(isDeviceTracker ? new_state?.state : new_state?.attributes?.zone) ?? null
+		const fromZone = old_state?.state ?? null
+		const toZone = new_state?.state ?? null
 
 		if (fromZone !== toZone) {
 			await this.eventBus.emit<OwlZoneChangedEvent>({
