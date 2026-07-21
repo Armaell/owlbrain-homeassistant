@@ -58,7 +58,7 @@ export abstract class BaseEntityHandle {
 			}
 		}
 
-		throw new MissingEntityIdInScriptDataError({})
+		throw new MissingEntityIdInScriptDataError({ namespace: [namespace] })
 	}
 
 	get status() {

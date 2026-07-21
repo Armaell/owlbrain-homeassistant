@@ -58,6 +58,22 @@ export class MissingEntityIdInScriptDataError extends OwlError {
 	}
 }
 
+export class MissingScriptParameterError extends OwlError {
+	public readonly parameter: string
+	constructor(args: {
+		namespace?: string[]
+		parameter: string
+		cause?: unknown
+	}) {
+		super({
+			namespace: args.namespace,
+			message: `A required '${args.parameter}' parameter is missing`,
+			cause: args.cause
+		})
+		this.parameter = args.parameter
+	}
+}
+
 export class NotConnectedError extends OwlError {
 	constructor(args: { namespace?: string[]; cause?: unknown }) {
 		super({

@@ -46,7 +46,10 @@ export abstract class BaseEntitiesHandle<STATE = void> {
 
 		const parsedEntityTarget = EntityTargetSchema.safeParse(scriptData)
 		if (!parsedEntityTarget.success) {
-			throw new InvalidTargetError({})
+			throw new InvalidTargetError({
+				namespace: [scriptData?.["namespace"] ?? DEFAULT_NAMESPACE],
+				cause: parsedEntityTarget.error
+			})
 		}
 
 		return {

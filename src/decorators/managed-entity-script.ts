@@ -3,6 +3,7 @@ import { buildScriptDecorator } from "owlbrain-core/integration"
 import z from "zod"
 import type { ManagedRegistry } from "../entities/managed-registry"
 import { DEFAULT_NAMESPACE } from "../integration"
+import { MissingScriptParameterError } from "../errors"
 import {
 	CompanionUpsertDeviceSchema,
 	CompanionUpsertEntitySchema
@@ -47,7 +48,13 @@ export const ManagedEntityScript = buildScriptDecorator(
 		])
 
 		if (!scriptData?.entity)
-			throw new Error("Required entity parameter is missing")
+			throw new MissingScriptParameterError({
+				namespace: [
+					scriptData?.namespace ?? DEFAULT_NAMESPACE,
+					"ManagedEntityScript"
+				],
+				parameter: "entity"
+			})
 
 		managedRegistry.addEntity(scriptData.entity)
 		if (scriptData?.device) managedRegistry.addDevice(scriptData.device)
