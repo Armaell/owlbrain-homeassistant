@@ -36,20 +36,20 @@
   },
   "devDependencies": {
     "@types/ws": "^8.18.1",
-    "@typescript-eslint/eslint-plugin": "^8.57.1",
-    "@typescript-eslint/parser": "^8.57.1",
-    "@vitest/coverage-v8": "^4.1.6",
-    "eslint": "^10.2.1",
+    "@typescript-eslint/eslint-plugin": "^8.65.0",
+    "@typescript-eslint/parser": "^8.65.0",
+    "@vitest/coverage-v8": "^4.1.10",
+    "eslint": "^10.8.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.5",
-    "prettier": "^3.8.1",
+    "eslint-plugin-prettier": "^5.5.6",
+    "prettier": "^3.9.6",
     "typescript": "^6.0.3"
   },
   "dependencies": {
     "home-assistant-js-websocket": "^9.6.0",
     "owlbrain-core": "^0.2.0",
-    "ws": "^8.20.0",
-    "xstate": "^5.31.0",
-    "zod": "^4.3.6"
+    "ws": "^8.21.1",
+    "xstate": "^5.32.5",
+    "zod": "^4.4.3"
   }
 }
